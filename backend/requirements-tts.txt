@@ -1,0 +1,5 @@
+# Optional pure-Python TTS engine. The service prefers the `espeak-ng` / `say`
+# binaries (which emit real WAV); pyttsx3 is only used when neither is present.
+# Note: on macOS pyttsx3 emits AIFF, which the streaming layer cannot use, so `say`
+# is preferred there automatically.
+pyttsx3>=2.98

@@ -1,0 +1,6 @@
+# Real dual-tower model stack. Install on Python <= 3.12 (ideally with a GPU).
+# "TensorFlow 3" ecosystem: KerasCV + KerasNLP are now shipped as KerasHub.
+tensorflow==2.18.0      # TF 3 / Keras 3 backend
+keras==3.8.0
+keras-hub==0.18.1       # merged KerasCV (image) + KerasNLP (DeBERTa-v3, text)
+tensorflow-text==2.18.0

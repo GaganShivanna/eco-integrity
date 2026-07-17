@@ -1,0 +1,10 @@
+# Core API + accessibility pipeline. Runs on Python 3.10 - 3.14 (no TF required).
+# Lower bounds are chosen so pip can resolve prebuilt wheels (incl. cp314); newer
+# patch releases are fine.
+fastapi>=0.115
+uvicorn[standard]>=0.34
+python-multipart>=0.0.20
+pydantic>=2.11
+pydantic-settings>=2.7
+numpy>=2.1
+Pillow>=11.2

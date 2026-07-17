@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+*.log
+.pipcache/
+backend/.pipcache/
+
+# ML artifacts
+*.keras
+*.h5
+*.weights.h5
+backend/artifacts/
+backend/data/
+*.wav
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
