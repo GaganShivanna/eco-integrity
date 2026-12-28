@@ -10,27 +10,44 @@ e-commerce listings. It does two things at once:
    (KerasCV backbone) and semantic features from the listing text
    (KerasNLP **DeBERTa-v3**). Both are projected into a **shared embedding space**; a low
    image↔text similarity flags a likely *mismatch / fraudulent* listing.
-2. **Audio accessibility** — For legitimate listings, the same model generates a
-   context-aware **alt-text caption**, which a local, open-source **Text-to-Speech**
+2. **Audio accessibility** — Each listing gets an **alt-text caption** (currently built
+   from a template; the model's caption head is not wired up yet), which a local, open-source **Text-to-Speech**
    engine converts to speech. A **FastAPI** backend **streams** that audio to a **React**
    frontend in asynchronous chunks for low-latency, real-time voice assistance for
    visually impaired users.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    U["Seller listing<br/>image + title + description"] --> UI["React client (Vite)"]
+    UI -->|"POST /api/analyze"| API["FastAPI backend"]
+    API --> INF["Inference service<br/>image and text embeddings"]
+    subgraph ENG["One of two engines"]
+        TT["Dual-tower model<br/>KerasCV + DeBERTa-v3<br/>needs TensorFlow and a trained checkpoint"]
+        HE["Heuristic fallback<br/>no TensorFlow needed"]
+    end
+    INF --> TT
+    INF --> HE
+    TT --> SIM["Image-text similarity"]
+    HE --> SIM
+    SIM --> FR["Fraud verdict<br/>legitimate, suspicious or fraudulent"]
+    SIM --> CAP["Alt-text caption"]
+    CAP --> TTS["Local text-to-speech<br/>espeak, say or pyttsx3"]
+    FR --> OUT["Verdict and spoken caption<br/>in the React client"]
+    TTS -->|"streamed WAV chunks"| OUT
+
+    classDef own fill:#dbeafe,stroke:#2563eb,color:#0f172a
+    classDef other fill:#f1f5f9,stroke:#64748b,color:#0f172a
+    class API,INF,TT,HE,SIM,FR,CAP,TTS own
+    class U,OUT other
+    class UI own
+    style ENG fill:transparent,stroke:#2563eb
 ```
-            ┌──────────────────────────────────────────────────────────┐
-            │                     Dual-Tower Model                      │
-   image ──▶│  KerasCV backbone ─▶ projection ─┐                        │
-            │                                   ├─▶ cosine similarity ─▶ fraud score
-   text  ──▶│  KerasNLP DeBERTa-v3 ─▶ projection┘                       │
-            │                                   └─▶ caption head ─▶ alt-text
-            └──────────────────────────────────────────────────────────┘
-                                         │
-                                    caption text
-                                         │
-                                   ┌─────▼─────┐      async WAV chunks
-                                   │  Local TTS │ ───────────────────────▶  React audio player
-                                   └───────────┘        (FastAPI stream)
-```
+
+A listing is scored by how well its image and text agree. Low similarity means a likely
+mismatch. If no trained checkpoint is present, the service uses the heuristic engine, so
+the full path from upload to spoken caption still runs.
 
 ## Repository layout
 
